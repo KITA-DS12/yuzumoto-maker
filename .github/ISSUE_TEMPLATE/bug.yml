@@ -1,7 +1,7 @@
 name: Bug report
 description: バグ報告の Issue テンプレート
-title: "[bug] "
-labels: ["bug"]
+title: '[bug] '
+labels: ['bug']
 body:
   - type: textarea
     id: summary
