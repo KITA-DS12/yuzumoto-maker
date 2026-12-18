@@ -22,6 +22,21 @@
 
 初期セットアップ中。公開 URL やセットアップ手順は後続の Issue で整備する。
 
+## 開発
+
+必要環境: Node.js v22 系 / pnpm
+
+```sh
+pnpm install   # 依存インストール（初回）
+pnpm dev       # 開発サーバ起動
+pnpm test      # Vitest を1回実行
+pnpm check     # svelte-check による型チェック
+pnpm lint      # prettier + eslint チェック
+pnpm format    # prettier で整形
+pnpm build     # 静的ファイルを build/ に出力
+pnpm preview   # build 済み成果物のローカル確認
+```
+
 ## リポジトリ運用
 
 - Issue / PR は `.github/` のテンプレートに沿って起票する
