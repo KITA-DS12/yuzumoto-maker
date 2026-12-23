@@ -45,7 +45,7 @@ MVP で狙う機能:
 - **AWS S3 + CloudFront + Route53**
 - **サブドメイン**: `yuzumoto.mu-k.net`（ベース `mu-k.net` は Route53 ホストゾーン済み前提）
 - **ACM 証明書**: CloudFront 用なので **us-east-1 必須**
-- **IAM**: GitHub Actions 用ユーザー（アクセスキー + Secrets で連携）
+- **IAM**: GitHub Actions 用ロール（OIDC で連携し、長期アクセスキーは作らない）
 - **AWS 操作方式**: AWS CLI（`brew install awscli`）。ユーザーの選好、Console のクリック作業は選ばなかった
 - GitHub Actions で `main` への push → build → S3 sync → CloudFront invalidation
 
@@ -97,7 +97,7 @@ type Marker = {
 
 - [x] **PR #2** (Issue #1): リポジトリ基盤整備（`.gitignore`, `.editorconfig`, Issue/PR テンプレート, README 骨子）
 - [x] **PR #4** (Issue #3): SvelteKit + Vitest scaffold、`coords` を TDD サンプルで実装
-- [ ] **PR #? ** (Issue 未作成): AWS インフラ手順書 `docs/infra-setup.md`（S3 / ACM / CloudFront / Route53 / IAM の aws CLI コマンドを並べる）
+- [x] **Issue #6**: AWS インフラ手順書 `docs/infra-setup.md`（S3 / ACM / CloudFront / Route53 / IAM の aws CLI コマンドを並べる）
 - [ ] **PR #? ** (Issue 未作成): GitHub Actions デプロイ workflow（`.github/workflows/deploy.yml`、main push で S3 sync + invalidation）
 
 ### M2〜M5（アプリ本体）
@@ -118,33 +118,29 @@ type Marker = {
 
 ### 未着手の次タスク（優先順）
 
-1. **AWS インフラ手順書**（Issue + PR #?）
-   - `docs/infra-setup.md` に aws CLI 手順を並べる
-   - 対象: S3 バケット (`yuzumoto.mu-k.net`) / ACM (us-east-1) / CloudFront OAC / Route53 / IAM
+1. **AWS 環境の構築**（ユーザー作業）
+   - 対象アカウントを確認したうえで `docs/infra-setup.md` を実行する
 2. **GitHub Actions デプロイ workflow**（Issue + PR #?）
    - `.github/workflows/deploy.yml`
-   - 必要な Secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
-3. M2 以降（アプリ UI 本体）
+   - 使う値は `docs/infra-setup.md` の「7. GitHub への登録」を参照
+3. **404 ページ `/404.html` の追加**（Issue + PR #?）
+4. M2 以降（アプリ UI 本体）
 
 ### 既知の注意点
 
-- 現状は全ページ prerender（`src/routes/+layout.ts`）で、`adapter-static` の SPA fallback は未設定。Issue #3 の Scope には「SPA fallback 設定」とあるが、実装には含まれていない。CloudFront で 404 を `/index.html` にマップするかどうかは、インフラ手順書の作成時に決める
+- 全ページ prerender（`src/routes/+layout.ts`）のため、`adapter-static` の SPA fallback は設定しない。存在しない URL には CloudFront が `/404.html` を返す設定にする（`/404.html` は未実装）
 - リポジトリは **public**。公開してまずい情報（AWS アカウント ID、秘密鍵、個人情報など）は書かないこと
 - `.vscode/extensions.json` はユーザーのグローバル `.gitignore` で除外されているため追跡していない
 
 ## 8. ユーザー側で必要な作業（AWS）
 
-Claude からはできない / ユーザーがやる必要がある作業。
+`docs/infra-setup.md` を上から順に実行する。対象の AWS アカウントを確認してから始めること。
 
-1. **AWS CLI セットアップ**: `brew install awscli` → `aws configure`（アクセスキー入力）
-2. **S3 バケット作成**: `yuzumoto.mu-k.net` 名で（サブドメインと同名が後段で楽）
-3. **ACM 証明書**: **us-east-1** で `yuzumoto.mu-k.net`（or `*.mu-k.net`）を発行、DNS 検証
-4. **CloudFront ディストリビューション**: Origin を S3 (OAC)、デフォルトルートオブジェクト `index.html`、404 の扱いは手順書で決定（「7. 既知の注意点」参照）
-5. **Route53**: `mu-k.net` ホストゾーンに `yuzumoto` の A/AAAA alias レコードを CloudFront 向けに追加
-6. **IAM ユーザー作成**: GitHub Actions 用（S3 sync + CloudFront invalidation のみの最小権限）、アクセスキー発行
-7. **GitHub Secrets 登録**: `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`
+履歴（2026-12-23 に変更）:
 
-これらの手順書は上記 M1 の残タスクで `docs/infra-setup.md` にまとめる予定（Claude が執筆）。
+- GitHub Actions の認証: IAM ユーザーのアクセスキー → OIDC の IAM ロール（長期キーの保管が不要になるため）
+- S3 バケット名: `yuzumoto.mu-k.net` → `yuzumoto-mu-k-net`（AWS がピリオドを避けるよう推奨しているため）
+- 存在しない URL: `/index.html` を返す → 404 ページを返す（全ページ prerender で SPA fallback が不要なため）
 
 ## 9. リポジトリ運用ルール（CLAUDE.md 由来の主要ルールの要約）
 
