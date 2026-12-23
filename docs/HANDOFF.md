@@ -65,20 +65,20 @@ MVP で狙う機能:
 
 ```ts
 type Project = {
-  id: string;
-  name: string;
-  imageDataURL: string; // 長辺リサイズ後の data URL
-  createdAt: number;
-  updatedAt: number;
-  markers: Marker[];
+	id: string;
+	name: string;
+	imageDataURL: string; // 長辺リサイズ後の data URL
+	createdAt: number;
+	updatedAt: number;
+	markers: Marker[];
 };
 
 type Marker = {
-  id: string;
-  xRatio: number;
-  yRatio: number;
-  kind: 'offer' | 'want' | 'done' | 'exclude';
-  count: number;
+	id: string;
+	xRatio: number;
+	yRatio: number;
+	kind: 'offer' | 'want' | 'done' | 'exclude';
+	count: number;
 };
 ```
 
