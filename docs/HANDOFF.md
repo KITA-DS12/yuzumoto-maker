@@ -107,16 +107,14 @@ type Marker = {
 - M4: PNG 書き出し + ダウンロード/共有導線
 - M5: スマホ UI 調整、マーカー移動/削除の操作性改善
 
-## 7. 現在の進捗（最終更新時点）
+## 7. 現在の進捗（最終更新: 2026-12-23）
 
 ### 完了
 
 - Implementation Plan ユーザー承認済み
-- リポジトリ clone 済み（`/Users/kita/src/github.com/KITA-DS12/yuzumoto-maker`）
-- PR #2（Issue #1）作成済み、未マージ: https://github.com/KITA-DS12/yuzumoto-maker/pull/2
-- PR #4（Issue #3）作成済み、未マージ: https://github.com/KITA-DS12/yuzumoto-maker/pull/4
-  - ベース: `feat/repo-bootstrap`（← PR #2 のブランチ）
-- `pnpm install` / `pnpm test` / `pnpm build` 動作確認済み（別マシンでは再度 `pnpm install` 必要）
+- PR #2（Issue #1）マージ済み: https://github.com/KITA-DS12/yuzumoto-maker/pull/2
+- PR #4（Issue #3）マージ済み: https://github.com/KITA-DS12/yuzumoto-maker/pull/4
+  - `pnpm install` / `test` / `lint` / `check` / `build` の成功と、`pnpm dev` の HTTP 200 を確認済み
 
 ### 未着手の次タスク（優先順）
 
@@ -130,7 +128,7 @@ type Marker = {
 
 ### 既知の注意点
 
-- PR #4 のベースが `feat/repo-bootstrap` になっているので、**PR #2 を先にマージしてから PR #4** の順でマージする。もしくは PR #4 のベースを main に差し替える（その場合は PR #4 の diff に PR #2 の内容が合流する）
+- 現状は全ページ prerender（`src/routes/+layout.ts`）で、`adapter-static` の SPA fallback は未設定。Issue #3 の Scope には「SPA fallback 設定」とあるが、実装には含まれていない。CloudFront で 404 を `/index.html` にマップするかどうかは、インフラ手順書の作成時に決める
 - リポジトリは **public**。公開してまずい情報（AWS アカウント ID、秘密鍵、個人情報など）は書かないこと
 - `.vscode/extensions.json` はユーザーのグローバル `.gitignore` で除外されているため追跡していない
 
@@ -141,7 +139,7 @@ Claude からはできない / ユーザーがやる必要がある作業。
 1. **AWS CLI セットアップ**: `brew install awscli` → `aws configure`（アクセスキー入力）
 2. **S3 バケット作成**: `yuzumoto.mu-k.net` 名で（サブドメインと同名が後段で楽）
 3. **ACM 証明書**: **us-east-1** で `yuzumoto.mu-k.net`（or `*.mu-k.net`）を発行、DNS 検証
-4. **CloudFront ディストリビューション**: Origin を S3 (OAC)、デフォルトルートオブジェクト `index.html`、SPA fallback で 404 を `/index.html` にマップ
+4. **CloudFront ディストリビューション**: Origin を S3 (OAC)、デフォルトルートオブジェクト `index.html`、404 の扱いは手順書で決定（「7. 既知の注意点」参照）
 5. **Route53**: `mu-k.net` ホストゾーンに `yuzumoto` の A/AAAA alias レコードを CloudFront 向けに追加
 6. **IAM ユーザー作成**: GitHub Actions 用（S3 sync + CloudFront invalidation のみの最小権限）、アクセスキー発行
 7. **GitHub Secrets 登録**: `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`
@@ -165,9 +163,9 @@ Claude からはできない / ユーザーがやる必要がある作業。
 gh repo clone KITA-DS12/yuzumoto-maker
 cd yuzumoto-maker
 
-# 2. 最新のハンドオフを取得（このブランチ）
-git fetch origin
-git switch docs/handoff   # or: このファイルが main にマージ済みなら main でOK
+# 2. 最新の main を取得
+git switch main
+git pull --ff-only
 
 # 3. 依存インストール & 動作確認
 pnpm install
